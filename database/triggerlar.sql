@@ -30,6 +30,7 @@ BEGIN
         );
     END IF;
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_odeme_log_insert`
 AFTER INSERT ON `odeme`
 FOR EACH ROW
@@ -50,6 +51,7 @@ BEGIN
         )
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_odeme_log_update`
 AFTER UPDATE ON `odeme`
 FOR EACH ROW
@@ -76,6 +78,7 @@ BEGIN
         )
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_odeme_log_delete`
 AFTER DELETE ON `odeme`
 FOR EACH ROW
@@ -96,6 +99,7 @@ BEGIN
         NULL
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_rezervasyon_cakisma`
 BEFORE INSERT ON `rezervasyon`
 FOR EACH ROW
@@ -112,6 +116,7 @@ BEGIN
         SET MESSAGE_TEXT = 'Bu oda secilen tarihlerde zaten rezerve edilmis!';
     END IF;
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_rezervasyon_log_insert`
 AFTER INSERT ON `rezervasyon`
 FOR EACH ROW
@@ -138,6 +143,7 @@ BEGIN
         )
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_rezervasyon_cakisma_update`
 BEFORE UPDATE ON `rezervasyon`
 FOR EACH ROW
@@ -155,6 +161,7 @@ BEGIN
         SET MESSAGE_TEXT = 'Bu oda secilen tarihlerde zaten rezerve edilmis!';
     END IF;
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_rezervasyon_log_update`
 AFTER UPDATE ON `rezervasyon`
 FOR EACH ROW
@@ -188,6 +195,7 @@ BEGIN
         )
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_rezervasyon_log_delete`
 AFTER DELETE ON `rezervasyon`
 FOR EACH ROW
@@ -214,6 +222,7 @@ BEGIN
         NULL
     );
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_temizlik_tamamlandi`
 AFTER INSERT ON `temizlikkaydi`
 FOR EACH ROW
@@ -225,6 +234,7 @@ BEGIN
           AND durum = 'temizlikte';
     END IF;
 END$$
+
 CREATE DEFINER=`root`@`localhost` TRIGGER `trg_temizlik_guncelleme`
 AFTER UPDATE ON `temizlikkaydi`
 FOR EACH ROW
@@ -234,6 +244,39 @@ BEGIN
         SET durum = 'bos'
         WHERE oda_id = NEW.oda_id
           AND durum = 'temizlikte';
+    END IF;
+END$$
+
+CREATE DEFINER=`root`@`localhost` TRIGGER `trg_sezon_cakisma`
+BEFORE INSERT ON `sezonfiyati`
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM sezonfiyati s
+        WHERE s.oda_tipi_id = NEW.oda_tipi_id
+          AND NEW.baslangic_tarihi <= s.bitis_tarihi
+          AND NEW.bitis_tarihi >= s.baslangic_tarihi
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Bu oda tipi icin sezon tarihleri cakisiyor!';
+    END IF;
+END$$
+
+CREATE DEFINER=`root`@`localhost` TRIGGER `trg_sezon_cakisma_update`
+BEFORE UPDATE ON `sezonfiyati`
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM sezonfiyati s
+        WHERE s.oda_tipi_id = NEW.oda_tipi_id
+          AND s.sezon_fiyati_id <> OLD.sezon_fiyati_id
+          AND NEW.baslangic_tarihi <= s.bitis_tarihi
+          AND NEW.bitis_tarihi >= s.baslangic_tarihi
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Bu oda tipi icin sezon tarihleri cakisiyor!';
     END IF;
 END$$
 
