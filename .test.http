@@ -1,0 +1,12 @@
+GET http://127.0.0.1:5000/
+###
+POST http://127.0.0.1:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "kullanici_adi": "resepsiyon1",
+  "sifre": "Otel1234!"
+}
+###
+GET http://127.0.0.1:5000/api/rooms/available?oda_tipi_id=1&giris_tarihi=2026-12-20&cikis_tarihi=2026-12-22&kisi_sayisi=2
+Authorization: Bearer mesaj burada
